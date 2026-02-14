@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Galaxy of Love</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: black;
+      color: white;
+      font-family: 'Arial', sans-serif;
+      text-align: center;
+    }
+    h1 {
+      margin-top: 20px;
+      font-size: 40px;
+      color: #fff;
+    }
+    .center-name {
+      font-size: 60px;
+      color: #ff66cc;
+      font-weight: bold;
+      margin: 40px 0;
+    }
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: -1;
+    }
+  </style>
+</head>
+<body>
+  <h1>Te Amo Muchote</h1>
+  <div class="center-name">EVELYN LOVI</div>
+  <h2 style="color:#ff66cc;">ARJENIS PARY</h2>
+
+  <canvas id="galaxy"></canvas>
+
+  <script>
+    const canvas = document.getElementById('galaxy');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+    let stars = [];
+    let hearts = [];
+
+    function random(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    class Star {
+      constructor() {
+        this.reset();
+      }
+      reset() {
+        this.x = random(0, width);
+        this.y = random(0, height);
+        this.radius = random(0.5, 1.5);
+        this.alpha = random(0.1, 0.9);
+        this.alphaSpeed = random(0.001, 0.005);
+      }
+      draw() {
+        this.alpha += this.alphaSpeed;
+        if (this.alpha > 0.9 || this.alpha < 0.1) this.alphaSpeed = -this.alphaSpeed;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255,255,255,${this.alpha})`;
+        ctx.fill();
+      }
+    }
+
+    class Heart {
+      constructor(angle, distance, speed) {
+        this.angle = angle;
+        this.distance = distance;
+        this.speed = speed;
+        this.size = 15;
+      }
+      update() {
+        this.angle += this.speed;
+      }
+      draw() {
+        const x = width / 2 + Math.cos(this.angle) * this.distance;
+        const y = height / 2 + Math.sin(this.angle) * this.distance;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(this.angle);
+        ctx.fillStyle = '#ff66cc';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(-this.size / 2, -this.size / 2, -this.size, this.size / 3, 0, this.size);
+        ctx.bezierCurveTo(this.size, this.size / 3, this.size / 2, -this.size / 2, 0, 0);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function setup() {
+      resize();
+      stars = [];
+      hearts = [];
+      for (let i = 0; i < 100; i++) stars.push(new Star());
+      for (let i = 0; i < 6; i++) hearts.push(new Heart((i / 6) * Math.PI * 2, 150, 0.01 + i * 0.002));
+      animate();
+    }
+
+    function resize() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width;
+      canvas.height = height;
+    }
+
+    window.addEventListener('resize', resize);
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      stars.forEach(star => star.draw());
+      hearts.forEach(heart => {
+        heart.update();
+        heart.draw();
+      });
+      requestAnimationFrame(animate);
+    }
+
+    setup();
+  </script>
+</body>
+</html>
